@@ -13,45 +13,17 @@ services:
     networks:
       - ticket_app
   
-
-  ticket_classifier:
-    image: manrp/ticket_classifier:latest
-    container_name: ticket_classifier
+  tickets_postgres:
+    image: postgres:latest
+    contaoner_name: tickets_postgres
     restart: always
-    env_file: .env
-    networks:
-      - ticket_app
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5000:5000"
-
-
-  tickets_backend:
-    image: manrp/tickets_backend:latest
-    container_name: tickets_backend
-    restart: always
-    env_file: .env
-    networks:
-      - ticket_app
-    depends_on:
-      - tickets_mongo
-    ports:
-      - "3000:3000"
+      - "5432:5432"
     volumes:
-      - tickets_backend:/tickets_backend/uploads
-      - tickets_backend:/tickets_backend/temp
-
-
-  tickets_frontend:
-    image: manrp/tickets_frontend:latest
-    container_name: tickets_frontend
-    restart: always
-    networks:
-      - ticket_app
-    depends_on:
-      - tickets_backend
-    ports:
-      - "80:80"
-
+      - tickets_mongo:/data/db
 
 volumes: 
   tickets_mongo:
